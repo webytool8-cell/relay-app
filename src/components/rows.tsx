@@ -7,7 +7,6 @@ import { formatTime, relativeDay } from "@/lib/dates";
 import { type ChecklistItem, type FlaggedClient, isOverdue } from "@/lib/logic";
 import {
   CATEGORY_LABEL,
-  clientLabel,
   type Followup,
   FOLLOWUP_KIND_LABEL,
   FOLLOWUP_STATUS_LABEL,
@@ -16,7 +15,7 @@ import {
   type Task,
   TASK_STATUS_LABEL,
 } from "@/lib/model";
-import { useToday } from "@/lib/store";
+import { useClientTitle, useToday } from "@/lib/store";
 import { openSheet } from "./overlay";
 import { AttentionBadge, IconButton, Link, PriorityTag, Select } from "./ui";
 
@@ -46,6 +45,7 @@ const rowClass = "flex items-center border-line not-last:border-b";
 
 export function TaskRow({ task, hideClient }: { task: Task; hideClient?: boolean }) {
   const today = useToday();
+  const title = useClientTitle();
   const done = task.status === "completed";
   const overdue = isOverdue(task, today);
   return (
@@ -60,7 +60,7 @@ export function TaskRow({ task, hideClient }: { task: Task; hideClient?: boolean
           {task.description}
         </span>
         <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
-          {!hideClient && <span className="text-ink">{clientLabel(task.clientId)}</span>}
+          {!hideClient && <span className="text-ink">{title(task.clientId)}</span>}
           <span className={clsx(overdue && "font-medium text-crit-ink")}>
             {overdue ? "Overdue · " : ""}
             {relativeDay(task.dueDate, today)}
@@ -82,6 +82,7 @@ export function TaskRow({ task, hideClient }: { task: Task; hideClient?: boolean
 
 export function FollowupRow({ followup, hideClient, hideDate }: { followup: Followup; hideClient?: boolean; hideDate?: boolean }) {
   const today = useToday();
+  const title = useClientTitle();
   const pending = followup.status === "pending";
   const late = pending && followup.date < today;
   const kind = FOLLOWUP_KIND_LABEL[followup.kind];
@@ -89,7 +90,7 @@ export function FollowupRow({ followup, hideClient, hideDate }: { followup: Foll
     <li className={rowClass}>
       <CheckCircle
         checked={followup.status === "completed"}
-        label={`Complete: ${kind}, ${clientLabel(followup.clientId)}`}
+        label={`Complete: ${kind}, ${title(followup.clientId)}`}
         onClick={() => markFollowup(followup, followup.status === "completed" ? "pending" : "completed")}
       />
       <button
@@ -98,7 +99,7 @@ export function FollowupRow({ followup, hideClient, hideDate }: { followup: Foll
         className="flex min-h-16 min-w-0 flex-1 items-center gap-2 py-2.5 pr-3 text-left"
       >
         <span className="min-w-0 flex-1">
-          <span className="block font-medium">{hideClient ? kind : `${clientLabel(followup.clientId)} · ${kind}`}</span>
+          <span className="block font-medium">{hideClient ? kind : `${title(followup.clientId)} · ${kind}`}</span>
           <span className="mt-0.5 block text-sm text-muted">
             <span className={clsx(late && "font-medium text-crit-ink")}>
               {late && "Past due · "}
@@ -173,11 +174,12 @@ export function ChecklistRow({ client, item }: { client: string; item: Checklist
 }
 
 export function AttentionRow({ client, attention }: FlaggedClient) {
+  const title = useClientTitle();
   return (
     <li className={rowClass}>
       <Link to={`/clients/${client.id}`} className="flex min-h-16 min-w-0 flex-1 items-center gap-2 py-2.5 pr-3 pl-4">
         <span className="min-w-0 flex-1">
-          <span className="block font-medium">{clientLabel(client.id)}</span>
+          <span className="block font-medium">{title(client.id)}</span>
           <span className="block text-sm text-muted">
             {attention.overridden ? "Set manually" : attention.reasons.join(", ")}
           </span>

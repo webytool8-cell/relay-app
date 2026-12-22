@@ -6,6 +6,7 @@ import { applyRemote, pendingKey } from "./merge";
 import {
   type Changes,
   clientId,
+  clientTitle,
   type Db,
   emptyChanges,
   emptyDb,
@@ -110,6 +111,11 @@ export function useDb(): Db {
   const store = useStore();
   if (!store) throw new Error("The store has not loaded");
   return store.db;
+}
+/** Labels a client by name and number. */
+export function useClientTitle() {
+  const db = useDb();
+  return (id: string) => clientTitle(db, id);
 }
 export const getDb = () => current().db;
 export const onEdit = (listener: () => void) => {

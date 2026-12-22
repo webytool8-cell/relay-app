@@ -33,6 +33,7 @@ const TABS: Record<TableName, Tab> = {
     title: "Clients",
     columns: [
       ["id", "Client ID"],
+      ["name", "Name"],
       ["active", "Active"],
       ["situation", "General Situation"],
       ["goal", "Primary Goal"],

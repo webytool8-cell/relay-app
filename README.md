@@ -1,8 +1,8 @@
 # CaseHub
 
-A mobile-first caseload tracker for one case manager: 25 anonymous client slots (more can be added), needs assessments, tasks, a follow-up calendar and a weekly review. It installs to the iPhone Home Screen and works offline.
+A mobile-first caseload tracker for one case manager: 25 numbered client slots (more can be added), needs assessments, tasks, a follow-up calendar and a weekly review. It installs to the iPhone Home Screen and works offline.
 
-It is a productivity tool, not a client record system. There are no fields for names, dates of birth, contact details, diagnoses or notes. **Even anonymous tracking data must follow your organization's policies; get approval before connecting a Google Sheet.**
+It is a productivity tool, not a client record system. Client names are optional; there are no fields for dates of birth, contact details, diagnoses or notes. **If you enter names, this is identifiable client data: it is stored on the phone, in backup files (unencrypted) and in the Google Sheet if connected. Get your organization's approval first.** Notifications and calendar events use the client number only.
 
 ## Run it
 

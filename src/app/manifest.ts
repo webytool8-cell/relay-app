@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "CaseHub",
     short_name: "CaseHub",
-    description: "Caseload tracking with anonymous client numbers.",
+    description: "Caseload tracking for case managers.",
     start_url: "/",
     display: "standalone",
     background_color: "#f4f5f7",

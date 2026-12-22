@@ -20,7 +20,7 @@ import {
   nextFollowup,
   progress,
 } from "@/lib/logic";
-import { type Category, CATEGORY_LABEL, type Client, clientLabel, GOAL_LABEL, PRIORITY_LABEL, SITUATION_LABEL, TRACKED } from "@/lib/model";
+import { type Category, CATEGORY_LABEL, type Client, clientLabel, clientTitle, GOAL_LABEL, PRIORITY_LABEL, SITUATION_LABEL, TRACKED } from "@/lib/model";
 import { go, replace } from "@/lib/router";
 import { addClient, useDb, useToday } from "@/lib/store";
 
@@ -43,13 +43,13 @@ export function SearchBox({ value, onChange, label }: { value: string; onChange:
   );
 }
 
-/** Matches the client number, situation or goal: "4", "004", "shelter". */
+/** Matches the client number, name, situation or goal: "4", "004", "shelter". */
 export function matchesClient(client: Client, query: string) {
   const q = query.trim().toLowerCase();
   if (!q) return true;
   const number = q.replace(/^client\s*/, "");
   if (/^\d+$/.test(number)) return client.id.slice(1).includes(number);
-  return `${clientLabel(client.id)} ${SITUATION_LABEL[client.situation]} ${GOAL_LABEL[client.goal]}`.toLowerCase().includes(q);
+  return `${client.name} ${clientLabel(client.id)} ${SITUATION_LABEL[client.situation]} ${GOAL_LABEL[client.goal]}`.toLowerCase().includes(q);
 }
 
 export function ClientsView({ params }: { params: URLSearchParams }) {
@@ -84,7 +84,7 @@ export function ClientsView({ params }: { params: URLSearchParams }) {
       }
     >
       <div className="space-y-3">
-        <SearchBox label="Search number, situation or goal" value={query} onChange={setQuery} />
+        <SearchBox label="Search name, number or goal" value={query} onChange={setQuery} />
         <Pills
           label="Show"
           options={(Object.keys(SHOW) as Show[]).map((value) => ({ value, label: SHOW[value] }))}
@@ -107,7 +107,7 @@ export function ClientsView({ params }: { params: URLSearchParams }) {
                   <Link to={`/clients/${client.id}`} className="flex min-h-18 items-center gap-2 py-3 pr-3 pl-4">
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2 font-medium">
-                        {clientLabel(client.id)}
+                        <span className="min-w-0 break-words">{clientTitle(db, client.id)}</span>
                         <PriorityTag priority={client.priority} />
                       </span>
                       <span className="mt-0.5 block text-sm text-muted">{details.join(" · ")}</span>
@@ -170,7 +170,7 @@ export function ClientView({ id }: { id: string }) {
 
   return (
     <Page
-      title={clientLabel(id)}
+      title={clientTitle(db, id)}
       subtitle={client.active ? "Active" : "Inactive"}
       back="/clients"
       actions={client.active && <AttentionBadge level={flag.level} />}

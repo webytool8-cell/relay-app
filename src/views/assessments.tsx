@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Checklist } from "@/components/checklist";
 import { Card, Collapsible, Empty, Link, Page, Pills, ProgressBar } from "@/components/ui";
 import { allClients, checklist, pendingApplications, progress } from "@/lib/logic";
-import { CATEGORIES, CATEGORY_LABEL, clientLabel } from "@/lib/model";
+import { CATEGORIES, CATEGORY_LABEL, clientTitle } from "@/lib/model";
 import { replace } from "@/lib/router";
 import { useDb } from "@/lib/store";
 import { matchesClient, NotFound, SearchBox } from "./clients";
@@ -23,7 +23,7 @@ export function AssessmentsView({ params }: { params: URLSearchParams }) {
   return (
     <Page title="Assessments">
       <div className="space-y-3">
-        <SearchBox label="Search number, situation or goal" value={query} onChange={setQuery} />
+        <SearchBox label="Search name, number or goal" value={query} onChange={setQuery} />
         <Pills
           label="Show"
           options={[
@@ -41,7 +41,7 @@ export function AssessmentsView({ params }: { params: URLSearchParams }) {
               <li key={client.id} className="border-line not-last:border-b">
                 <Link to={`/assessments/${client.id}`} className="flex min-h-18 items-center gap-3 py-3 pr-3 pl-4">
                   <span className="min-w-0 flex-1">
-                    <ProgressBar label={clientLabel(client.id)} value={progress(checklist(db, client.id)).overall} large />
+                    <ProgressBar label={clientTitle(db, client.id)} value={progress(checklist(db, client.id)).overall} large />
                     {applications.length > 0 && (
                       <span className="mt-1.5 block text-sm text-muted">
                         Pending: {applications.map((a) => a.item).join(", ")}
@@ -68,7 +68,7 @@ export function AssessmentView({ id }: { id: string }) {
   const { overall, byCategory } = progress(items);
   return (
     <Page
-      title={`${clientLabel(id)} assessment`}
+      title={`${clientTitle(db, id)} assessment`}
       back="/assessments"
       actions={
         <Link to={`/clients/${id}`} className="grid min-h-11 place-items-center px-1 text-sm font-medium text-accent-strong">

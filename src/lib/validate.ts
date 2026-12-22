@@ -14,7 +14,7 @@ import {
   type Tables,
   TASK_STATUS_LABEL,
 } from "./model";
-import { textError } from "./privacy";
+import { nameError, textError } from "./privacy";
 
 /**
  * Checks rows arriving from outside the running app: the sheet, a device, a
@@ -54,6 +54,13 @@ function text(raw: Raw, field: string): string {
   return (value as string).trim();
 }
 
+/** Absent in data saved before names were added. */
+function clientName(raw: Raw): string {
+  const value = raw.name ?? "";
+  check(typeof value === "string" && nameError(value) === null, "name");
+  return (value as string).trim();
+}
+
 const CLIENT_ID = /^C\d{3,5}$/;
 const ROW_ID = /^[\w.-]{1,80}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -82,6 +89,7 @@ const base = (raw: Raw, id: RegExp = ROW_ID) => ({
 const PARSERS: { [T in TableName]: (raw: Raw) => Tables[T] } = {
   clients: (raw) => ({
     ...base(raw, CLIENT_ID),
+    name: clientName(raw),
     active: bool(raw, "active"),
     situation: oneOf(raw, "situation", SITUATION_LABEL),
     goal: oneOf(raw, "goal", GOAL_LABEL),

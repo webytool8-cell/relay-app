@@ -1,10 +1,11 @@
 /**
  * The CaseHub data model. Five tables, joined by ID only.
  *
- * PRIVACY: there is deliberately nowhere to put a name, date of birth, contact
- * detail, diagnosis or case note. General situation and goal are fixed lists,
- * and the only two free-text fields (task description, custom checklist item)
- * are screened by `privacy.ts`. Keep it that way when adding fields.
+ * PRIVACY: a client's optional name is the only identifying field. There is
+ * deliberately nowhere to put a date of birth, contact detail, diagnosis or
+ * case note. Situation and goal are fixed lists, and free text is screened by
+ * `privacy.ts`. Names live only on the client row and are never copied into
+ * notifications or calendar files. Keep it that way when adding fields.
  */
 
 export interface Option<T extends string = string> {
@@ -124,6 +125,8 @@ interface Row {
 }
 
 export interface Client extends Row {
+  /** Optional; empty when the client is known by number only. */
+  name: string;
   active: boolean;
   situation: Situation;
   goal: Goal;
@@ -206,13 +209,20 @@ export const emptyChanges = (): Changes => ({
 /* ---------- Client identifiers ---------- */
 
 export const clientId = (n: number) => `C${String(n).padStart(3, "0")}`;
+/** The number alone, for anything that leaves the app. */
 export const clientLabel = (id: string) => `Client ${id.slice(1)}`;
+/** The name with its number, or just the number when no name is set. */
+export const clientTitle = (db: Db, id: string) => {
+  const name = db.clients[id]?.name;
+  return name ? `${name} (${id.slice(1)})` : clientLabel(id);
+};
 
 export const EPOCH = "1970-01-01T00:00:00.000Z";
 
 export const newClient = (id: string, now: string, updatedAt = now): Client => ({
   id,
   updatedAt,
+  name: "",
   active: true,
   situation: "not_set",
   goal: "not_set",

@@ -13,7 +13,6 @@ describe("privacy screening", () => {
     "born 4/12/1980",
     "Case 123456789",
     "Visit 120 West 45th Street",
-    "Meet Ms. Rivera",
   ])("blocks %s", (text) => expect(findPersonalInfo(text)).not.toBeNull());
   it.each([
     "Submit CityFHEPS packet",
@@ -26,7 +25,12 @@ describe("privacy screening", () => {
 
 describe("row validation", () => {
   it("drops fields that aren't in the model", () => {
-    expect(parseRow("clients", { ...client(), name: "Someone" })).toEqual(client());
+    expect(parseRow("clients", { ...client(), dob: "x" })).toEqual(client());
+  });
+  it("accepts names, and data saved before names existed", () => {
+    expect(parseRow("clients", client({ name: "Test Person" }))?.name).toBe("Test Person");
+    expect(parseRow("clients", { ...client(), name: undefined })?.name).toBe("");
+    expect(parseRow("clients", client({ name: "Test 212-555-0199" }))).toBeNull();
   });
   it("refuses malformed values", () => {
     expect(parseRow("tasks", { ...task(), dueDate: "2026-02-31" })).toBeNull();

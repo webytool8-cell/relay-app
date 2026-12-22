@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "CaseHub",
-  description: "Caseload tracking with anonymous client numbers.",
+  description: "Caseload tracking for case managers.",
   robots: { index: false, follow: false },
   appleWebApp: { capable: true, statusBarStyle: "default", title: "CaseHub" },
   formatDetection: { telephone: false },

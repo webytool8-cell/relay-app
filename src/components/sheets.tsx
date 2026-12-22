@@ -11,7 +11,6 @@ import {
   type Category,
   CATEGORY_OPTIONS,
   type Client,
-  clientLabel,
   type Followup,
   FOLLOWUP_KIND_LABEL,
   FOLLOWUP_KIND_OPTIONS,
@@ -25,12 +24,12 @@ import {
   TASK_STATUS_OPTIONS,
   type TaskStatus,
 } from "@/lib/model";
-import { MAX_TEXT, textError } from "@/lib/privacy";
-import { newId, save, useDb, useToday } from "@/lib/store";
+import { MAX_NAME, MAX_TEXT, nameError, textError } from "@/lib/privacy";
+import { newId, save, useClientTitle, useDb, useToday } from "@/lib/store";
 import { closeSheet, openSheet, toast } from "./overlay";
 import { Button, Field, Pills, Select, Sheet } from "./ui";
 
-const PRIVACY_HINT = "No names, dates of birth, contact details or diagnoses.";
+const PRIVACY_HINT = "No dates of birth, contact details or diagnoses.";
 
 const submit = (run: () => void) => (event: FormEvent) => {
   event.preventDefault();
@@ -38,6 +37,7 @@ const submit = (run: () => void) => (event: FormEvent) => {
 };
 
 function ClientSelect({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+  const title = useClientTitle();
   const clients = allClients(useDb()).filter((c) => c.active || c.id === value);
   return (
     <Field label="Client">
@@ -47,7 +47,7 @@ function ClientSelect({ value, onChange }: { value: string; onChange: (id: strin
         onChange={onChange}
         options={[
           ...(value ? [] : [{ value: "", label: "Choose a client" }]),
-          ...clients.map((c) => ({ value: c.id, label: clientLabel(c.id) })),
+          ...clients.map((c) => ({ value: c.id, label: title(c.id) })),
         ]}
       />
     </Field>
@@ -164,6 +164,7 @@ export function TaskSheet({ task, clientId }: { task?: Task; clientId?: string }
 }
 
 export function FollowupSheet({ followup, clientId, date }: { followup?: Followup; clientId?: string; date?: string }) {
+  const title = useClientTitle();
   const [client, setClient] = useState(followup?.clientId ?? clientId ?? "");
   const [kind, setKind] = useState<FollowupKind>(followup?.kind ?? "followup");
   const [category, setCategory] = useState<Category>(followup?.category ?? "general");
@@ -194,7 +195,7 @@ export function FollowupSheet({ followup, clientId, date }: { followup?: Followu
       {followup && (
         <>
           <p className="text-muted">
-            {clientLabel(followup.clientId)} · {formatDay(followup.date)} at {formatTime(followup.time)} ·{" "}
+            {title(followup.clientId)} · {formatDay(followup.date)} at {formatTime(followup.time)} ·{" "}
             <strong className="font-medium text-ink">{FOLLOWUP_STATUS_LABEL[followup.status]}</strong>
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -259,6 +260,7 @@ export function FollowupSheet({ followup, clientId, date }: { followup?: Followu
 }
 
 export function RescheduleSheet({ target }: { target: { task: Task } | { followup: Followup } }) {
+  const title = useClientTitle();
   const today = useToday();
   const [day, setDay] = useState(shift(today, 1));
   const [time, setTime] = useState("followup" in target ? target.followup.time : "");
@@ -275,7 +277,7 @@ export function RescheduleSheet({ target }: { target: { task: Task } | { followu
         })}
       >
         <p className="text-muted">
-          {clientLabel(row.clientId)} · {what}
+          {title(row.clientId)} · {what}
         </p>
         <DatePicker label="New date" value={day} onChange={setDay} />
         {"followup" in target && (
@@ -292,18 +294,35 @@ export function RescheduleSheet({ target }: { target: { task: Task } | { followu
 }
 
 export function ClientSheet({ client }: { client: Client }) {
+  const title = useClientTitle();
   const [draft, setDraft] = useState(client);
+  const [error, setError] = useState<string | null>(null);
   const set = (patch: Partial<Client>) => setDraft({ ...draft, ...patch });
   return (
-    <Sheet title={`Edit ${clientLabel(client.id)}`} onClose={closeSheet}>
+    <Sheet title={`Edit ${title(client.id)}`} onClose={closeSheet}>
       <form
         className="space-y-4"
         onSubmit={submit(() => {
-          save("clients", draft);
+          const problem = nameError(draft.name);
+          setError(problem);
+          if (problem) return;
+          save("clients", { ...draft, name: draft.name.trim() });
           closeSheet();
           toast("Client saved");
         })}
       >
+        <Field label="Name (optional)" error={error}>
+          <input
+            className="field"
+            autoComplete="off"
+            maxLength={MAX_NAME}
+            value={draft.name}
+            onChange={(e) => {
+              set({ name: e.target.value });
+              setError(null);
+            }}
+          />
+        </Field>
         <div>
           <p className="mb-1 text-sm font-medium">Status</p>
           <Pills
@@ -348,6 +367,7 @@ export function ClientSheet({ client }: { client: Client }) {
 }
 
 export function ChecklistItemSheet({ clientId, category: initial }: { clientId: string; category?: Category }) {
+  const title = useClientTitle();
   const [label, setLabel] = useState("");
   const [category, setCategory] = useState<Category>(initial ?? "general");
   const [error, setError] = useState<string | null>(null);
@@ -388,7 +408,7 @@ export function ChecklistItemSheet({ clientId, category: initial }: { clientId: 
           <Select value={category} onChange={setCategory} options={CATEGORY_OPTIONS} />
         </Field>
         <Button type="submit" kind="primary" className="w-full">
-          Add to {clientLabel(clientId)}
+          Add to {title(clientId)}
         </Button>
       </form>
     </Sheet>

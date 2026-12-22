@@ -6,20 +6,21 @@ import { openSheet } from "@/components/overlay";
 import { TaskRow } from "@/components/rows";
 import { Card, Empty, IconButton, Page, Pills } from "@/components/ui";
 import { allTasks, filterTasks, TASK_FILTERS, type TaskFilter } from "@/lib/logic";
-import { CATEGORY_LABEL, clientLabel } from "@/lib/model";
+import { CATEGORY_LABEL } from "@/lib/model";
 import { replace } from "@/lib/router";
-import { useDb, useToday } from "@/lib/store";
+import { useClientTitle, useDb, useToday } from "@/lib/store";
 import { SearchBox } from "./clients";
 
 export function TasksView({ params }: { params: URLSearchParams }) {
   const today = useToday();
+  const title = useClientTitle();
   const [query, setQuery] = useState("");
   const requested = params.get("filter") ?? "";
   const filter = (requested in TASK_FILTERS ? requested : "all") as TaskFilter;
   const all = allTasks(useDb());
   const q = query.trim().toLowerCase();
   const tasks = filterTasks(all, filter, today).filter(
-    (t) => !q || `${clientLabel(t.clientId)} ${t.description} ${CATEGORY_LABEL[t.category]}`.toLowerCase().includes(q),
+    (t) => !q || `${title(t.clientId)} ${t.description} ${CATEGORY_LABEL[t.category]}`.toLowerCase().includes(q),
   );
   const label = (f: TaskFilter) => {
     const count = f === "all" || f === "completed" ? 0 : filterTasks(all, f, today).length;

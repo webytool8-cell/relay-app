@@ -29,9 +29,10 @@ export function SettingsView() {
       <Section title="Privacy">
         <Panel>
           <Note>
-            CaseHub has no fields for names, dates of birth, contact details, diagnoses or notes. Typed text is checked
-            for common patterns such as phone numbers, but it can’t recognise a name, so leave those out. Keep any list
-            matching client numbers to people in your organization’s approved system, never here.
+            Client names are optional. If you add them, they’re saved on this device, in backup files and in the
+            connected Google Sheet, so protect all three. Notifications and calendar events show the client number only.
+            There are no fields for dates of birth, contact details, diagnoses or notes, and typed text is checked for
+            common patterns such as phone numbers.
           </Note>
         </Panel>
       </Section>

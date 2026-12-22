@@ -1,7 +1,7 @@
 /**
  * Screens the app's few free-text fields for things that look like personal
- * information. It catches recognisable patterns only. It cannot recognise a
- * person's name, so the forms also remind the user not to enter one.
+ * information, such as contact details and ID numbers. Names are allowed. It
+ * catches recognisable patterns only.
  */
 const RULES: [RegExp, string][] = [
   [/\S+@\S+\.\S+/, "an email address"],
@@ -15,7 +15,6 @@ const RULES: [RegExp, string][] = [
     /\b\d+[a-z]?(?:-\d+)?\s+(?:[a-z0-9.]+\s+){1,3}(?:street|st|avenue|ave|road|rd|boulevard|blvd|lane|drive|parkway|pkwy|terrace)\b/i,
     "a street address",
   ],
-  [/\b(?:Mr|Mrs|Ms|Miss|Mx)\.?\s+[A-Z][a-z]/, "a person's name"],
 ];
 
 /** Describes the problem, or returns null when the text looks fine. */
@@ -24,6 +23,7 @@ export function findPersonalInfo(text: string): string | null {
 }
 
 export const MAX_TEXT = 120;
+export const MAX_NAME = 60;
 
 /** Error message for a free-text value, or null if acceptable. */
 export function textError(text: string): string | null {
@@ -32,4 +32,12 @@ export function textError(text: string): string | null {
   if (value.length > MAX_TEXT) return `Keep it under ${MAX_TEXT} characters.`;
   const found = findPersonalInfo(value);
   return found ? `This looks like ${found}. Remove it before saving.` : null;
+}
+
+/** Like `textError`, for the optional client name. */
+export function nameError(name: string): string | null {
+  const value = name.trim();
+  if (value.length > MAX_NAME) return `Keep it under ${MAX_NAME} characters.`;
+  const found = findPersonalInfo(value);
+  return found ? `This looks like ${found}. Enter a name only.` : null;
 }

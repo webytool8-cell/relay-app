@@ -59,7 +59,7 @@ beforeEach(() => {
 const later = "2026-12-23T09:00:00.000Z";
 
 it("creates tabs, stores rows, and reads the same rows back", async () => {
-  const sent = changes({ clients: [client()], tasks: [task()], followups: [followup()] });
+  const sent = changes({ clients: [client({ name: "Test Person" })], tasks: [task()], followups: [followup()] });
   expect((await syncWithSheet(sent)).rows).toEqual(sent);
   expect(tabs.Tasks[0][0]).toBe("Task ID");
   expect(tabs.Clients[1]).toContain("2027-01-20 10:00");
